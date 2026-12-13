@@ -1,0 +1,31 @@
+# This checkout can sit inside a retail installation. New files stay
+# local unless their location and type are listed below.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/psp/
+!/psp/.gitignore
+!/psp/Makefile
+!/psp/builder.spec
+!/psp/*.py
+!/psp/README.md
+!/psp/inputs.json
+!/psp/src/
+!/psp/src/*.c
+!/psp/src/*.h
+!/tools/
+!/tools/*.py
+!/tools/*.sh
+!/psp/tests/
+!/psp/tests/*.c
+!/psp/tests/*.h
+!/psp/tests/*.py
+!/psp/artwork/
+!/psp/artwork/handheld.png
+!/psp/artwork/handheld.svg
+!/psp/artwork/psp-2000.svg
+!/psp/artwork/render.sh
+!/psp/requirements-builder.txt
+!/tools/requirements.txt
+!/tools/README.md

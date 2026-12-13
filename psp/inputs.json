@@ -1,0 +1,190 @@
+{
+  "FFArchive.saf": [
+    8063241,
+    "226df2f4d7bfae7be98d5e339a85996015b5b421589e543b8339862db1b5de81"
+  ],
+  "resources/music/menuMusic.wav": [
+    258078,
+    "fe6930852a4da101f9cc5ca18d50abaf110b96cd935c11be7c42bf0a75527e3b"
+  ],
+  "resources/music/track1.wav": [
+    289190,
+    "748459f1bed0dcbfff49071cd1368aac0c7923f0d0c62f22621c8524a88267b5"
+  ],
+  "resources/music/track2.wav": [
+    157630,
+    "0b4e3d0a922563f7b64a7382861eeb56191b325817ef9bfebc4725a3fdf07e29"
+  ],
+  "resources/music/track3.wav": [
+    287838,
+    "d98c131d811123935ebdfee1b3490cb24e9058fcfc070f44a42ba3a8e4c29361"
+  ],
+  "resources/music/track4.wav": [
+    274318,
+    "6e7120227d29dcd81ef240ebaced2a152915fc43172fb6681e70d4b4a1803488"
+  ],
+  "resources/sounds/bite1.wav": [
+    4698,
+    "bca67d00e6d1cc0ad721028c2f4417a444ee826c2db80bccdfed445fb6f05926"
+  ],
+  "resources/sounds/playerDash.wav": [
+    2226,
+    "5973715d7c08c3710ad9b80ef83686c00a0bc171fb9861c1e9a1f088bf3827f6"
+  ],
+  "resources/sounds/playerGrow.wav": [
+    8882,
+    "cb22975f1fe1d92f1362753096844d5ebd746ff324dae59913ac5f96f276bca0"
+  ],
+  "resources/sounds/playerDie.wav": [
+    10330,
+    "a6d59ba6c7b8f4d4de75fbac7dbcdeabe66fb5df17b4fd4341e76dcddad63b84"
+  ],
+  "resources/sounds/stageClear.wav": [
+    10470,
+    "dceed9a492f596f773c4074fec4b7302bdc454ba97aa42f165a2489a6cd9f30b"
+  ],
+  "resources/sounds/oysterBite.wav": [
+    4698,
+    "733dc679ef3c7ebbc0d66fcf25ae2ae71031386b2836bc51ce1b3d5ea1b13d97"
+  ],
+  "resources/sounds/oysterPearl.wav": [
+    23130,
+    "c6968f77d555439ead2f6578a6de01eb78ba45d33966fa96ffced5d6cee7b260"
+  ],
+  "resources/sounds/freeLife.wav": [
+    21082,
+    "41d45b17e782fc90bb9560f0be968b75fb6bac40f4ea66f4df99ed6bc5e20bc9"
+  ],
+  "resources/sounds/starPickup.wav": [
+    21594,
+    "d2fb573463d1aa0d7f7126140584a90562ac344fd02d30baf0e9a1f75ba34f6a"
+  ],
+  "resources/sounds/playerPoison.wav": [
+    20058,
+    "9b0206f0f4670aa24cdd6895050830eac2df5972243976ae0a853545000dded8"
+  ],
+  "resources/sounds/mineExplode.wav": [
+    15450,
+    "3fb98553c3a994e9cab9fb74b1a403506c39418695aad72bc09cbb046b69c45d"
+  ],
+  "resources/sounds/jdSuckSound.wav": [
+    6322,
+    "b020b1325d946c9de569aa3e987b58fd0eb90031e9699ca9a8ed6f44c4d893fe"
+  ],
+  "resources/sounds/Mermaid.wav": [
+    31292,
+    "607d32c3828e64d7fffee30c855574b73a5a6394064a30e7cc6fcabe4321cd8a"
+  ],
+  "resources/sounds/mouseOver.wav": [
+    1370,
+    "f6f919552db1fcc8046212cd04e3baa345d13fb3f71ed67807b8ee5703ca1c4d"
+  ],
+  "resources/sounds/mouseDown.wav": [
+    2650,
+    "4b754ed1c9c0b3e5ce84dba9307e44056d50981654b424c4523509c7ebd9f182"
+  ],
+  "resources/sounds/stageIntro.wav": [
+    8794,
+    "b129a8901df82d38bd90f9f1a7448fab6aa996e5473aba4307693c1810699258"
+  ],
+  "resources/sounds/eatGulp.wav": [
+    4698,
+    "ff08632b8fd791bf7be86f3bd60052bd1fa7581c010f5158209ecd3a39e721f3"
+  ],
+  "resources/sounds/playerStunned.wav": [
+    24666,
+    "087182a5ad91ebbd30d272663f2c1289186fa87bc7f901fe2b6c4742d6ff73af"
+  ],
+  "resources/sounds/schoolBonus.wav": [
+    17604,
+    "aa57e9cd44d38701db7a9621425068063c4a154cf96edf550aa7863975c3af7d"
+  ],
+  "resources/sounds/pufferBounce.wav": [
+    5210,
+    "201c7d03da3061da2ebc95a61829074cb493b717b01d79af767e182e89695c05"
+  ],
+  "resources/sounds/BarracudaWarn.wav": [
+    23130,
+    "f07905e3133454713c715a40f73ec2dd4e07356aaad5eaea9dd239244f12dc6a"
+  ],
+  "resources/sounds/GameOver.wav": [
+    18266,
+    "82c2a6537fd808d5c16372900e52da669d211da2065f2501779a30bb5e34a70d"
+  ],
+  "resources/sounds/playerSpawn.wav": [
+    8282,
+    "29738907e1a179c1765b14ab47aa96b3f10e8a8ee0ad75fc8882ad1da8a33562"
+  ],
+  "resources/sounds/speedStart.wav": [
+    14938,
+    "df41078b9800b93d6e400717db3ec6961c42030e6e3ee9422f71b909a5f4c371"
+  ],
+  "resources/sounds/speedEnd.wav": [
+    5210,
+    "7b20c18eb4fa7e570e2a01d2fc2a6b57f2611267db861b03536dca0bf184ea77"
+  ],
+  "resources/sounds/furyStart.wav": [
+    7594,
+    "fee9cfa7f417c8734a3360b9c8007bad1199f97fa8632db49f4a8e70f7fee336"
+  ],
+  "resources/sounds/furyEnd.wav": [
+    12466,
+    "2782b9bc2cbbb29b39b04af1cdea16d3625f13290cf4484f075dc9032d5d95b4"
+  ],
+  "resources/sounds/stunBubble.wav": [
+    9394,
+    "6d1406acf896c9a3b1dd8852ebb4dce1fac4ef39d1515e56413eb378b8fe240a"
+  ],
+  "resources/sounds/feedingFrenzy.wav": [
+    9138,
+    "07720ba48666a4096ba2428581c167ff81fecc292b7d1d101e7daff28438154f"
+  ],
+  "resources/sounds/doubleFrenzy.wav": [
+    8370,
+    "5be7363a73b70782bf48f1fe092e1da1b10073168684ed78102c08c4f7c1cfbf"
+  ],
+  "resources/sounds/feedingFrenzyChime.wav": [
+    24198,
+    "088ef6c881a20329100177bd4eec1017ab35148aeba95a6917a78a38d3d9cffb"
+  ],
+  "resources/sounds/bite2.wav": [
+    4698,
+    "b5210090f9a7320646323bd8ad98b0e0eaaba1037969c89503ef8aa7034b91ac"
+  ],
+  "resources/sounds/bite3.wav": [
+    7258,
+    "2fa11a181210c2beff143d267e0edebce090f81ea1f80bb6378a1692b6027dc5"
+  ],
+  "resources/sounds/bite4.wav": [
+    10330,
+    "c8736dcc50ef648df843cd24985b304a061b1a9ecf14839576c359dc1f9fc2b0"
+  ],
+  "resources/sounds/waterloop1.wav": [
+    81156,
+    "36aacf5136ad4fa5d41b47c9784c2c1fd43b310252d81954635ae91c6b31362f"
+  ],
+  "resources/sounds/WaterAmb1.wav": [
+    62042,
+    "9efb5764f5d5095d85b186983cc5d4e460771988808f085e2fc467196f486afe"
+  ],
+  "resources/sounds/wateramb2.wav": [
+    21338,
+    "b01dc26888078897d06277dec974cf30a3af225a1c0fb127711f901addf2405d"
+  ],
+  "resources/sounds/wave1.wav": [
+    44634,
+    "ae2f75e2c95b9c946e6f19642f09b074756e4cbc72d7ba2f0c956e89084f9176"
+  ],
+  "resources/sounds/wave2.wav": [
+    49754,
+    "d99f20b4876924472948436312fd6554499b4823580730edb9617fbd078f86ff"
+  ],
+  "resources/sounds/bubbles1.wav": [
+    32858,
+    "e8b5785ef866c49122597083d0b403346e18ad290fd5399c718eb2f6d90d0bac"
+  ],
+  "resources/sounds/bubbles2.wav": [
+    39002,
+    "2a023ed80f6593b488f1a31df89cdbc33edeb2c87a80baf02f607fe52f439eca"
+  ]
+}

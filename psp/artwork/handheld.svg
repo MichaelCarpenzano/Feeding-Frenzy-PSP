@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="300" height="150" viewBox="90 54 300 150">
+  <title>PSP-2000 control guide</title>
+  <desc>The game draws the reef inside the LCD and supplies localized labels.</desc>
+  <defs>
+    <g id="leaders" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M119 61L137 79 M337 61L343 79 M337 61L321 77V113L326 119"/>
+      <path d="M116 125H110L100 140 111 161H129 M100 140H96"/>
+      <path d="M350 104L356 101 370 87H382 M368 125H382 M346 148V153L353 160H382"/>
+      <path d="M165 184L150 199H118 M298 184L283 199H242 M315 184L330 199H343"/>
+    </g>
+    <g id="points">
+      <circle cx="137" cy="79" r="1.8"/><circle cx="343" cy="79" r="1.8"/>
+      <circle cx="326" cy="119" r="1.8"/><circle cx="116" cy="125" r="1.8"/>
+      <circle cx="129" cy="161" r="1.8"/><circle cx="350" cy="104" r="1.8"/>
+      <circle cx="368" cy="125" r="1.8"/><circle cx="346" cy="148" r="1.8"/>
+      <circle cx="165" cy="184" r="1.7"/><circle cx="298" cy="184" r="1.7"/>
+      <circle cx="315" cy="184" r="1.7"/>
+    </g>
+  </defs>
+  <image xlink:href="psp-2000.svg" x="105" y="75.09917355" width="270" height="113.8016529"/>
+  <use xlink:href="#leaders" stroke="#031725" stroke-width="3.4"/>
+  <use xlink:href="#leaders" stroke="#f5ffff" stroke-width="1.32"/>
+  <use xlink:href="#points" stroke="#06192b" stroke-width=".85" fill="#ffdd84"/>
+</svg>

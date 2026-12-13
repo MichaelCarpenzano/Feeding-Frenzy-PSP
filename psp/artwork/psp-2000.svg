@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="169.4mm" height="71.4mm" viewBox="105 75.09917355 270 113.8016529">
+  <title>PSP-2000 front elevation at physical scale</title>
+  <desc>Logo-free model. The body is 169.4 mm wide and 71.4 mm high.
+  Controls and outer profile use the front view on page 8 of the Quick Reference.
+  The drawing uses 270/169.4 units per mm, centered at 240,132.</desc>
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#f6fcff"/><stop offset=".39" stop-color="#919ca8"/>
+      <stop offset=".67" stop-color="#c6d4df"/><stop offset="1" stop-color="#697687"/>
+    </linearGradient>
+    <linearGradient id="acrylic" x2=".08" y2="1">
+      <stop stop-color="#e5f2fd"/><stop offset=".24" stop-color="#747983"/>
+      <stop offset=".51" stop-color="#ced0d4"/><stop offset="1" stop-color="#fafcfe"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#9197a5"/><stop offset=".35" stop-color="#60646d" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#575a6b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2="0" y2="1">
+      <stop stop-color="#72747a"/><stop offset=".18" stop-color="#373a42"/>
+      <stop offset=".56" stop-color="#15161b"/><stop offset="1" stop-color="#37373c"/>
+    </linearGradient>
+    <radialGradient id="button" cx=".45" cy=".05" r=".9">
+      <stop stop-color="#666972"/><stop offset=".46" stop-color="#36373d"/>
+      <stop offset=".85" stop-color="#191b21"/><stop offset="1" stop-color="#08080d"/>
+    </radialGradient>
+    <pattern id="knurl" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#202126"/>
+      <circle cx="2.25" cy="2.25" r="2.2" fill="#85878c"/>
+      <circle cx="6.75" cy="6.75" r="2.2" fill="#85878c"/>
+    </pattern>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#696c74"/><stop offset=".045" stop-color="#373942"/>
+      <stop offset=".155" stop-color="#24252a"/><stop offset=".62" stop-color="#131417"/>
+      <stop offset=".865" stop-color="#0b0b0d"/><stop offset=".94" stop-color="#1f2025"/>
+      <stop offset=".98" stop-color="#34353c"/><stop offset="1" stop-color="#07080c"/>
+    </linearGradient>
+    <!-- The bottom edge runs under the strap eyelet on the left, rising
+         at the DC input side. The inner contour cuts through the metal rim. -->
+    <path id="shell" fill-rule="evenodd" d="
+      M133.25 75.099174H346.75 Q351.77 75.099174 355.16 78.94
+      Q360.73 85.36 364.85 92.80 C379.66 119.53 378.17 152.36 361.06 177.55
+      Q359.91 179.23 357.90 179.30 L338.42 179.97 Q335.20 180.07 333.14 182.58
+      Q331.25 184.95 329.14 187.22 Q327.56 188.900826 325.30 188.900826
+      H134.21 Q127.87 188.900826 123.84 184.04 C102.39 158.37 98.93 122.08 115.15 92.80
+      Q119.27 85.36 124.84 78.94 Q128.23 75.099174 133.25 75.099174Z
+      M126.60 179.46L141.58 179.97 Q145.10 180.08 147.48 183.35
+      C148.22 184.25 147.58 185.70 146.37 185.70H134.17
+      Q128.93 185.70 125.70 181.28 Q124.88 179.48 126.60 179.46Z"/>
+    <g id="shoulder">
+      <path d="M116.8 90Q120.33 84.13 124.84 78.94 Q128.23 75.1 133.25 75.1H161.55V81L123 88Z"
+            fill="url(#acrylic)"/>
+      <path d="M126 79Q129 76 134 76H152 M125 81H144" stroke="#ffffff" fill="none" stroke-width=".74"/>
+    </g>
+    <g id="side">
+      <path d="M119.6 87.07C101.19 114.23 101.19 149.93 119.6 177.10
+               Q105.2 130.4 128 85.99L122.13 85.70Q120.48 85.72 119.6 87.07Z" fill="url(#edge)"/>
+      <path d="M119.6 87.07Q104 111 106.50 139" fill="none" stroke="#f0f4ff" stroke-width=".68" opacity=".75"/>
+      <rect x="148.64" y="99.33" width="6.12" height="3.08" rx="1.54" fill="#030407" stroke="#41444b" stroke-width=".45"/>
+    </g>
+    <g id="key">
+      <circle r="7.35" fill="#030406"/>
+      <circle cy="-.24" r="6.78" fill="url(#button)" stroke="#555862" stroke-width=".44"/>
+      <path d="M-4 -5Q0 -7.4 4 -5" fill="none" stroke="#aaadb6" stroke-width=".52"/>
+    </g>
+    <g id="arm">
+      <path d="M-25 -67Q0 -79 25 -67V-44Q25 -39 20 -34L7 -20Q0 -14 -7 -20L-20 -34Q-25 -39 -25 -44Z"
+            fill="url(#button)" stroke="#07080c" stroke-width="4"/>
+      <path d="M-21 -64Q0 -73 21 -64V-43L4 -24" fill="none" stroke="#666870" stroke-width="2.8"/>
+      <path d="M0 -56L-10 -45H10Z" fill="none" stroke="#c2c4c9" stroke-width="2.6"/>
+    </g>
+    <path id="half" d="M-7.6 -3.62H7.6C6.88 6.45 -6.88 6.45 -7.6 -3.62Z" fill="url(#enamel)" stroke="#050509" stroke-width=".6"/>
+    <rect id="pill" x="-4.27" y="-3.08" width="8.54" height="6.16" rx="3.08" fill="url(#enamel)" stroke="#09090c" stroke-width=".56"/>
+  </defs>
+  <use xlink:href="#shell" fill="url(#silver)"/>
+  <use xlink:href="#shoulder"/><use xlink:href="#shoulder" transform="translate(480) scale(-1 1)"/>
+  <path fill="url(#glass)" d="
+    M154.86 75.89H325.14Q327.10 75.89 328.39 77.33L332.47 82
+    Q334.75 84.78 338.39 84.90L357.87 85.57Q359.48 85.62 360.4 87.07
+    C378.81 114.23 378.81 149.93 360.4 177.10Q359.48 178.44 357.87 178.50
+    L338.39 179.17Q334.8 179.29 332.48 182.12L328.55 186.69Q327.24 188.11 325.28 188.11
+    H154.72Q152.76 188.11 151.45 186.69L147.52 182.12Q145.2 179.29 141.61 179.17
+    L122.13 178.5Q120.52 178.44 119.6 177.10C101.19 149.93 101.19 114.23 119.6 87.07
+    Q120.52 85.62 122.13 85.57L141.61 84.90Q145.25 84.78 147.53 82L151.61 77.33
+    Q152.90 75.89 154.86 75.89Z"/>
+  <use xlink:href="#side"/><use xlink:href="#side" transform="translate(480) scale(-1 1)"/>
+  <path d="M154 76.66H326M154 186.8H326" stroke="#d4dbe8" stroke-width=".54" opacity=".6"/>
+  <rect x="163.18" y="84.06" width="153.64" height="88.20" rx=".75" fill="#070809" stroke="#55575d" stroke-width=".45"/>
+  <rect id="lcd" x="164" y="85" width="152" height="86" fill="#111d29"/>
+  <g transform="translate(136.09 124.86) scale(.27)">
+    <circle r="76" stroke="#4d4f55" stroke-width="2" fill="#19191f"/>
+    <use xlink:href="#arm"/><use xlink:href="#arm" transform="rotate(90)"/>
+    <use xlink:href="#arm" transform="rotate(180)"/><use xlink:href="#arm" transform="rotate(270)"/>
+  </g>
+  <g transform="translate(137.32 160.25) scale(.27)">
+    <circle r="32.5" fill="#040509" stroke="#45474d" stroke-width="2"/>
+    <circle r="29.5" fill="url(#knurl)" stroke="#767780" stroke-width="2"/>
+  </g>
+  <circle cx="345.48" cy="124.88" r="16.07" fill="#16171c" stroke="#555661" stroke-width=".75"/>
+  <use xlink:href="#key" x="345.48" y="109.21"/><use xlink:href="#key" x="361.07" y="124.81"/>
+  <use xlink:href="#key" x="345.44" y="140.48"/><use xlink:href="#key" x="329.83" y="124.81"/>
+  <g stroke="#f6f7fa" fill="none" stroke-width="1.15">
+    <path d="M345.48 105.38L341.85 111.5H349.11Z"/>
+    <circle cx="361.07" cy="124.81" r="3.21"/>
+    <path d="M342.67 137.50L348.21 143.04M342.67 143.04L348.21 137.50"/>
+    <rect x="327.03" y="121.78" width="5.6" height="5.6"/>
+  </g>
+  <circle cx="113.38" cy="152.46" r=".90" fill="#f5b841"/>
+  <circle cx="118.02" cy="164.78" r=".90" fill="#63ceaf"/>
+  <circle cx="366.62" cy="152.46" r=".90" fill="#63ceaf"/>
+  <circle cx="362" cy="164.78" r=".90" fill="#66676b"/>
+  <path d="M117 152H120L121 153H116Z M117.5 154H119.5 M121 165H122M121 163Q123 163 123 165 M121 161Q125 161 125 165" fill="none" stroke="#979ba5" stroke-width=".57"/>
+  <g fill="#b4b6bd" text-anchor="end" font-family="DejaVu Sans" font-size="2.9">
+    <text x="364" y="153.36">POWER</text><text x="359" y="165.68">HOLD</text>
+  </g>
+  <use xlink:href="#half" x="165.02" y="181.23"/><use xlink:href="#half" x="297.64" y="181.23"/>
+  <use xlink:href="#half" x="315.07" y="181.23"/>
+  <use xlink:href="#pill" x="184.69" y="181.42"/><use xlink:href="#pill" x="202.56" y="181.42"/>
+  <use xlink:href="#pill" x="269.17" y="181.42"/><use xlink:href="#pill" x="281.15" y="181.42"/>
+  <g font-family="DejaVu Sans" text-anchor="middle" fill="#fcfcff" font-size="3" font-weight="bold">
+    <text x="165" y="181.8">HOME</text><text x="193.65" y="182.3">VOL</text>
+    <text x="297.64" y="181.8">SELECT</text><text x="315.07" y="181.8">START</text>
+  </g>
+  <path d="M182.83 181.42H186.55 M200.7 181.42H204.42 M202.56 179.56V183.28 M281.42 180V182.58Q279 184 279.3 182.45Q279.54 181.67 281.42 181.85V179.5L282.9 181.28" stroke="#f8f8fc" stroke-width=".62" fill="none"/>
+  <rect x="267.17" y="180" width="4" height="2.8" rx=".65" stroke="#ffffff" stroke-width=".6" fill="none"/>
+</svg>
