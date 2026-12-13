@@ -22,24 +22,34 @@
 static SceUtilitySavedataParam params __attribute__((aligned(64)));
 static unsigned started;
 static int closing,unavailable;
-static void *icon;
-static unsigned iconSize;
+static PspUtilitySavedataFileData icon,background;
 
-/* Use the icon already supplied by the player's installation. PBP offsets
-   1 and 2 delimit ICON0.PNG. A missing icon must never prevent saving. */
-static void load_icon(void){
+/* The utility borrows these buffers until the asynchronous save completes. */
+static PspUtilitySavedataFileData read_png(FILE *fp,unsigned start,unsigned end,unsigned limit){
+    PspUtilitySavedataFileData image={0};
+    if(start<40 || end<=start || end-start<8 || end-start>limit || fseek(fp,start,SEEK_SET))
+        return image;
+    unsigned size=end-start;
+    void *png=malloc(size);
+    if(png && fread(png,1,size,fp)==size && !memcmp(png,"\x89PNG\r\n\x1a\n",8)){
+        image.buf=png;
+        image.bufSize=image.size=size;
+    }else free(png);
+    return image;
+}
+
+static void load_artwork(void){
     uint32_t header[10];
     FILE *fp=fopen("EBOOT.PBP","rb");
     if(!fp)return;
+    long end;
     if(fread(header,sizeof header,1,fp)==1 && !memcmp(header,"\0PBP",4) &&
-       header[3]>=sizeof header && header[4]>header[3] &&
-       header[4]-header[3]<=65536 && !fseek(fp,header[3],SEEK_SET)){
-        unsigned size=header[4]-header[3];
-        void *png=malloc(size);
-        if(png && size>=8 && fread(png,size,1,fp)==1 && !memcmp(png,"\x89PNG\r\n\x1a\n",8)){
-            icon=png;
-            iconSize=size;
-        }else free(png);
+       !fseek(fp,0,SEEK_END) && (end=ftell(fp))>0){
+        /* Both XMB views share PIC1. Only the save icon needs a padded copy. */
+        if(!icon.buf && header[9]>header[8])
+            icon=read_png(fp,header[9],end,65536);
+        if(!background.buf && header[7]<=header[8] && header[8]<=(unsigned)end)
+            background=read_png(fp,header[6],header[7],512*1024);
     }
     fclose(fp);
 }
@@ -87,19 +97,24 @@ int platform_poll(void){
     return SAVE_PENDING;
 }
 
-static int missing_slot(void){
-    /* A partial save can report NO_DATA too. Only create a new game if
-       the directory itself is absent on the active device. */
-    char folder[]="ms0:/PSP/SAVEDATA/" GAME_ID SLOT;
+static unsigned slot_stat(int picture,SceIoStat *stat){
+    char path[64]="ms0:/PSP/SAVEDATA/" GAME_ID SLOT;
     char cwd[512];
-    if(getcwd(cwd,sizeof cwd) && !strncmp(cwd,"ef0:",4))memcpy(folder,"ef0",3);
-    SceIoStat stat;
-    return (unsigned)sceIoGetstat(folder,&stat)==0x80010002u;
+    if(getcwd(cwd,sizeof cwd) && !strncmp(cwd,"ef0:",4))memcpy(path,"ef0",3);
+    if(picture)strcat(path,"/PIC1.PNG");
+    return (unsigned)sceIoGetstat(path,stat);
 }
 
-int platform_load(void *buf,unsigned size){
+int platform_background_missing(void){
+    if(!background.buf)return 0;
+    SceIoStat stat;
+    unsigned result=slot_stat(1,&stat);
+    return result==0x80010002u || (!result && stat.st_size!=background.size);
+}
+
+int platform_load(void *buf,unsigned size,const char **detail){
     if(unavailable)return -1;
-    if(!icon)load_icon();
+    if(!icon.buf || !background.buf)load_artwork();
     prepare(PSP_UTILITY_SAVEDATA_AUTOLOAD,buf,size);
     if(sceUtilitySavedataInitStart(&params)<0)return -1;
     int result;
@@ -107,28 +122,30 @@ int platform_load(void *buf,unsigned size){
         sceKernelDelayThread(2000);
         result=platform_poll();
     }while(result==SAVE_PENDING);
-    if(result==1 && params.dataSize==size)return 1;
-    if(!unavailable && closing && (unsigned)params.base.result==0x80110307u && missing_slot())return 0;
+    if(result==1 && params.dataSize==size){
+        params.sfoParam.detail[sizeof params.sfoParam.detail-1]=0;
+        *detail=params.sfoParam.detail;
+        return 1;
+    }
+    /* A partial save can report NO_DATA too. Only create a slot when
+       its directory is actually missing. */
+    SceIoStat stat;
+    if(!unavailable && closing && (unsigned)params.base.result==0x80110307u &&
+       slot_stat(0,&stat)==0x80010002u)return 0;
     return -1;
 }
 
-int platform_save(const void *buf,unsigned size,const SaveData *data){
+int platform_save(const void *buf,unsigned size,const char *detail){
     if(unavailable)return SAVE_UNAVAILABLE;
     prepare(PSP_UTILITY_SAVEDATA_AUTOSAVE,(void *)buf,size);
     params.overwrite=1;
     params.dataSize=size;
-    params.icon0FileData.buf=icon;
-    params.icon0FileData.bufSize=params.icon0FileData.size=iconSize;
+    params.icon0FileData=icon;
+    params.pic1FileData=background;
     PspUtilitySavedataSFOParam *sfo=&params.sfoParam;
     strcpy(sfo->title,SAVE_TITLE);
     strcpy(sfo->savedataTitle,"Progress, scores and settings");
-    char expanded[96]="";
-    if(data->unlocked[1][0]>1 || data->unlocked[1][1]>1 || data->profiles[1].foodBank)
-        snprintf(expanded,sizeof expanded,"\nDirector's Cut\nAdventure %u     Time Attack %u     Food Bank %u",
-                 data->unlocked[1][0],data->unlocked[1][1],data->profiles[1].foodBank);
-    snprintf(sfo->detail,sizeof sfo->detail,
-             "Highest stages unlocked\nAdventure %u     Time Attack %u     Food Bank %u%s",
-             data->unlocked[0][0],data->unlocked[0][1],data->profiles[0].foodBank,expanded);
+    snprintf(sfo->detail,sizeof sfo->detail,"%s",detail);
     sfo->parentalLevel=1;
     return sceUtilitySavedataInitStart(&params)==0?SAVE_PENDING:0;
 }

@@ -138,13 +138,15 @@ static void check_options(void){
 
 static void check_hud_options(void){
     load_run();
-    assert(!g.modernHud && !modern_hud(&g));
+    assert(g.modernHud && !modern_hud(&g));
     g.hudAvailable=1;
+    assert(modern_hud(&g));
     title_options();
     press(UP);assert(g.option==OPT_DONE);
     press(UP);assert(g.option==OPT_HUD);
-    press(NEXT);assert(modern_hud(&g));
-    press(PREV);assert(!modern_hud(&g));
+    press(NEXT);assert(!modern_hud(&g));
+    press(PREV);assert(modern_hud(&g));
+    press(ACCEPT);assert(!modern_hud(&g));
     press(ACCEPT);assert(modern_hud(&g));
     press(CHANGE|PREV);assert(g.option==OPT_DONE && modern_hud(&g));
     press(ACCEPT);assert(g.scene==TITLE && hud_style_read());
@@ -167,7 +169,8 @@ static void check_hud_options(void){
     assert(hud_style_read());
     assert(save_options(&g) && !hud_style_read());
     load_run();assert(!g.modernHud && profile.muteMusic && profile.muteEffects && profile.hideHelp);
-    puts("PASS: HUD selector, restart, Windows-only fallback, stage entry, pause and Home");
+    g.hudAvailable=1;assert(!modern_hud(&g));
+    puts("PASS: Modern default, saved Classic choice, Windows-only fallback, stage entry, pause and Home");
 }
 
 static void check_writes(void){

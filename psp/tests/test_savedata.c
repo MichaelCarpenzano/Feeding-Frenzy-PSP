@@ -11,14 +11,19 @@ static unsigned char *disk;
 static unsigned length,writes;
 static int fail_write,async_write;
 static const void *pending;
+static char disk_detail[1024],write_detail[1024];
+static int missing_background;
 static unsigned pending_size,polls;
 
-int platform_load(void *buf,unsigned size){
+int platform_load(void *buf,unsigned size,const char **detail){
     if(!length)return 0;
     if(length!=size)return -1;
     memcpy(buf,disk,size);
+    *detail=disk_detail;
     return 1;
 }
+
+int platform_background_missing(void){return missing_background;}
 
 static void commit(const void *buf,unsigned size){
     if(!length){
@@ -30,10 +35,13 @@ static void commit(const void *buf,unsigned size){
     }
     assert(length==size);
     memcpy(disk,buf,size);
+    strcpy(disk_detail,write_detail);
+    missing_background=0;
 }
 
-int platform_save(const void *buf,unsigned size,const SaveData *data){
-    assert(data && size && size%2==0 && !pending);
+int platform_save(const void *buf,unsigned size,const char *detail){
+    assert(detail && strlen(detail)<sizeof write_detail && size && size%2==0 && !pending);
+    strcpy(write_detail,detail);
     writes++;
     if(fail_write)return 0;
     if(async_write){
@@ -61,6 +69,7 @@ static void delete_slot(void){
     free(disk);
     disk=NULL;
     length=0;
+    disk_detail[0]=0;
 }
 
 static void check_pair(void (*read_pair)(unsigned *),unsigned first,unsigned second){
@@ -82,18 +91,19 @@ static void check_defaults(void){
     check_pair(dc_progress_read,1,1);
     awards_read(&awards);
     assert(!awards.mask && !awards.ticks && !awards.sharks && !awards.stars);
-    assert(!hud_style_read() && language_read()==-1);
+    assert(hud_style_read()==1 && language_read()==-1);
 }
 
 static void check_clean_save(void){
     assert(savedata_open());
     check_defaults();
     unsigned before=writes;
-    assert(language_write(0) && hud_style_write(1));
+    /* A saved Classic choice must override the fresh profile's Modern HUD. */
+    assert(language_write(0) && hud_style_write(0));
     assert(progress_write((unsigned[]){17,8}));
     assert(records_write((unsigned[]){8000,3300}));
     assert(writes==before && savedata_flush() && writes==before+1);
-    assert(savedata_open() && language_read()==0 && hud_style_read()==1);
+    assert(savedata_open() && language_read()==0 && hud_style_read()==0);
     check_pair(records_read,8000,3300);
     check_pair(progress_read,17,8);
     assert(progress_write((unsigned[]){6,1}) && language_write(0));
@@ -119,6 +129,41 @@ static void check_clean_save(void){
     assert(savedata_open() && language_read()==3);
     disk[0]^=1;
     assert(savedata_open() && language_read()==0);
+}
+
+static void check_xmb_detail(void){
+    delete_slot();
+    assert(savedata_open());
+    assert(progress_write((unsigned[]){12,7}) && savedata_flush());
+    assert(!strcmp(disk_detail,"Original Game\nAdventure: Stage 12\nTime Attack: Stage 7\nFood Bank: 0"));
+    assert(dc_progress_write((unsigned[]){80,33}));
+    save_slot.profiles[0].foodBank=143;
+    save_slot.profiles[1].foodBank=FOOD_MAX;
+    assert(savedata_flush());
+    const char expected[]="Original Game\nAdventure: Stage 12\nTime Attack: Stage 7\nFood Bank: 143"
+                          "\n\nDirector's Cut\nAdventure: Stage 80\nTime Attack: Stage 33\nFood Bank: 10000000";
+    assert(!strcmp(disk_detail,expected));
+
+    /* Updating an existing XMB entry must not rotate the previous checkpoint. */
+    assert(memcmp(disk,disk+length/2,length/2));
+    unsigned char *snapshot=malloc(length);
+    assert(snapshot);
+    memcpy(snapshot,disk,length);
+    strcpy(disk_detail,"Highest stages unlocked\nAdventure 12     Time Attack 7     Food Bank 143");
+    unsigned before=writes;
+    assert(savedata_open() && writes==before);
+    fail_write=1;
+    assert(!savedata_flush());
+    fail_write=0;
+    assert(savedata_flush() && writes==before+2);
+    assert(!strcmp(disk_detail,expected) && !memcmp(snapshot,disk,length));
+    assert(savedata_open() && savedata_flush() && writes==before+2);
+    /* A current description can still be missing the launcher's reef. */
+    missing_background=1;
+    assert(savedata_open() && savedata_flush() && writes==before+3);
+    assert(!missing_background && !memcmp(snapshot,disk,length));
+    assert(savedata_open() && savedata_flush() && writes==before+3);
+    free(snapshot);
 }
 
 static void check_campaigns(void){
@@ -244,6 +289,7 @@ int main(void){
     char dir[]="/tmp/ff-savedata-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     check_clean_save();
+    check_xmb_detail();
     check_campaigns();
     check_async();
     check_damaged_slot();

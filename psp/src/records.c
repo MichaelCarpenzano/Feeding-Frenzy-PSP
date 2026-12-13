@@ -6,7 +6,7 @@
 SaveData save_slot;
 
 void records_reset(void){
-    save_slot=(SaveData){.unlocked={{1,1},{1,1}},.language=-1};
+    save_slot=(SaveData){.unlocked={{1,1},{1,1}},.modernHud=1,.language=-1};
     for(int i=0;i<2;i++)profile_defaults(&save_slot.profiles[i]);
 }
 

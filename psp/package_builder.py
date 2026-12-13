@@ -37,7 +37,8 @@ def prepare():
     sfo = (release / "PARAM.SFO").read_bytes()
     icon = (HERE / "generated" / "ICON0.PNG").read_bytes()
     pic1 = (HERE / "generated" / "PIC1.PNG").read_bytes()
-    boot = make_eboot(sfo, icon, prx, pic1)
+    save_icon = (HERE / "generated" / "SAVEICON.PNG").read_bytes()
+    boot = make_eboot(sfo, icon, prx, pic1, save_icon)
     if boot != (release / "EBOOT.PBP").read_bytes():
         raise ValueError("Run psp/build.py to refresh the matching release files.")
     check_release(boot)
@@ -124,7 +125,7 @@ def check_bundle():
     for name in files:
         # Keep generated game files, including levels.bin, outside the builder.
         if name.endswith((".saf", ".pbp", ".wav", ".7z", ".xpr", ".bin", ".ffdlc",
-                          "icon0.png", "pic1.png", "ffmpeg.exe")) or (name.endswith(".zip") and name != "base_library.zip"):
+                          "icon0.png", "saveicon.png", "pic1.png", "ffmpeg.exe")) or (name.endswith(".zip") and name != "base_library.zip"):
             raise ValueError("Unexpected packaged file " + name)
     for file in ENGINE_FILES:
         if extract(files["engine/" + file.lower()]) != (ENGINE / file).read_bytes():

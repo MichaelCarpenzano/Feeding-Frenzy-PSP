@@ -23,8 +23,9 @@ def package():
     offsets = struct.unpack_from("<8I", data, 8)
     if offsets[0] != 40 or sorted(offsets) != list(offsets) or offsets[-1] > len(data):
         raise ValueError("Invalid PBP offsets")
-    for index, name in ((1, "ICON0.PNG"), (4, "PIC1.PNG")):
-        section = data[offsets[index]:offsets[index+1]]
+    limits = (*offsets, len(data))
+    for index, name in ((1, "ICON0.PNG"), (4, "PIC1.PNG"), (7, "SAVEICON.PNG")):
+        section = data[limits[index]:limits[index+1]]
         if not section or section != (HERE / "generated" / name).read_bytes():
             raise ValueError(f"Missing or stale XMB artwork in EBOOT.PBP: {name}")
     elf = data[offsets[6]:offsets[7]]

@@ -106,7 +106,7 @@ static void language_settings(void){
     assert(g.option==OPT_LANGUAGE);
     browse(UP,OPTIONS);assert(g.option==OPT_HUD);
     browse(CHANGE,OPTIONS);assert(g.option==OPT_LANGUAGE);
-    browse(ACCEPT,OPTIONS);assert(g.language==1 && !g.modernHud);
+    browse(ACCEPT,OPTIONS);assert(g.language==1 && modern_hud(&g));
     assert(save_options(&g) && language_read()==1); /* Home in Options */
     browse(PREV,OPTIONS);browse(PREV,OPTIONS);assert(g.language==7);
     browse(BACK,TITLE);assert(language_read()==7);

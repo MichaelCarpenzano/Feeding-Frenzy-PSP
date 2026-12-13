@@ -72,6 +72,21 @@ class PackagedTests(unittest.TestCase):
         offsets = struct.unpack_from("<8I", boot, 8)
         icon = boot[offsets[1]:offsets[2]]
         self.assertEqual(icon, compile_icon(read_archive(self.source / "FFArchive.saf")))
+        with Image.open(BytesIO(icon)) as tile:
+            self.assertEqual((tile.format, tile.mode, tile.size), ("PNG", "RGBA", (144, 57)))
+            self.assertFalse(tile.info.get("interlace"))
+            alpha = tile.getchannel("A")
+            # The XMB pulses the whole tile. No transparent perimeter or
+            # barely visible pixels should enlarge the logo's bounds.
+            self.assertEqual(alpha.point(lambda a: 255 if a >= 128 else 0).getbbox(),
+                             (0, 0, *tile.size))
+            self.assertEqual(alpha.getextrema(), (0, 255))
+            self.assertFalse(any(alpha.histogram()[1:16]))
+            self.assertTrue(any(alpha.histogram()[16:255]))
+            with Image.open(BytesIO(boot[offsets[7]:])) as saved:
+                self.assertEqual((saved.format, saved.mode, saved.size), ("PNG", "RGBA", (144, 80)))
+                self.assertEqual(saved.getbbox(), (0, 11, 144, 68))
+                self.assertEqual(saved.crop(saved.getbbox()).tobytes(), tile.tobytes())
         with Image.open(BytesIO(boot[offsets[4]:offsets[5]])) as pic1:
             self.assertEqual((pic1.format, pic1.size), ("PNG", (480, 272)))
             self.assertFalse(pic1.info.get("interlace"))

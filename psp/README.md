@@ -14,13 +14,15 @@ For a normal installation use the [release downloads and setup guide](../README.
 | Show controls from the main menu, briefing or pause | Triangle |
 | Open Aquarium from the main menu | Select |
 
-With official Xbox 360 artwork installed, choose your language on the first start screen and press Cross or Start to save it. To change it later, select **Game Options → Language**, press Left or Right and leave with Done or Circle. **Game Options → HUD** switches between Classic and Modern.
+With official Xbox 360 artwork installed, choose your language on the first start screen and press Cross or Start to save it. To change it later, select **Game Options → Language**, press Left or Right and leave with Done or Circle.
+
+New saves use the Modern HUD when Xbox 360 artwork is installed. **Game Options → HUD** lets you switch to Classic. Both campaigns share your saved choice. Windows-only installations display Classic.
 
 A valid Director’s Cut pack adds **Expanded Game** and **Expanded Time Attack**. Press Down from the corresponding original mode. The two campaigns keep separate progress and scores.
 
 ## Saved data
 
-The playable build uses the PSP savedata utility to load and save `PSP/SAVEDATA/FFPS00001DATA00`. The PSP manages the full folder, including `PARAM.SFO`, `ICON0.PNG` and `DATA.BIN`. Copy the entire folder for a manual backup. The scripted QA build uses a separate `FFQA00001DATA00` entry.
+The playable build uses the PSP savedata utility to load and save `PSP/SAVEDATA/FFPS00001DATA00`. The PSP manages the full folder, including `PARAM.SFO`, `ICON0.PNG`, `PIC1.PNG` and `DATA.BIN`. The save entry uses the same reef background as the Game menu. Copy the entire folder for a manual backup. The scripted QA build uses a separate `FFQA00001DATA00` entry.
 
 ## Building from source
 

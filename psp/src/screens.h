@@ -104,17 +104,26 @@ static void result_frame(void){
     if(has_award_art())image(ART_RESULT_FRAME,240,136,UI*1.15f/.5f,1,RGBA(255,255,255,230));
     else image(ART_INFOFRAME,240,136,UI*1.15f/.75f,1,RGBA(255,255,255,230));
 }
-static void shell_button(int x,int y,int focus,const char *text){
-    /* Align the shell center to its label, compensating for the wider
-       187x66 Xbox texture. The PC package uses the two Deluxe shells. */
-    if(!has_award_art()){classic_button(CX(x),CY(y),focus,text);return;}
-    image(ART_RESULT_BUTTON[!!focus],roundf(CX(x)),floorf(CY(y))+.5f,1,1,WHITE);
-    shell_label(roundf(CX(x)),floorf(CY(y))+.5f,ART_RESULT_BUTTON[!!focus].w,text);
+static const float result_scale=.8f;
+static void shell_button(int x,int y,int focus,const char *text,int results){
+    int wide=has_award_art();
+    Frame r=wide?ART_RESULT_BUTTON[!!focus]:ART_BUTTON[!!focus];
+    float cx=wide?roundf(CX(x)):CX(x),cy=wide?floorf(CY(y))+.5f:CY(y);
+    float scale=wide?1:UI,width=r.w*scale;
+    image(r,cx,cy,scale,1,WHITE);
+    if(!results){shell_label(cx,cy,width,text);return;}
+    /* Keep the enlarged caption inside the narrower Deluxe shell too. */
+    if(language>0){
+        localized(roundf(cx),roundf(cy)-7,1,width-14,14,14,RGBA(22,57,54,255),translation(text,text));
+    }else{
+        float size=fminf(result_scale,(width-14)/classic_width(ART_BUTTON_GLYPHS,"End Game"));
+        classic_button_text(cx-size,cy-14.5f*size,1,size,WHITE,text);
+    }
 }
 /* Xbox stageStartBase and stageCompleteBase share both labels and positions. */
 static void stage_buttons(const Game *g){
-    shell_button(165,435,g->choice==0,"Continue");
-    shell_button(490,435,g->choice==1,"End Game");
+    shell_button(165,435,g->choice==0,"Continue",g->scene==CLEARED);
+    shell_button(490,435,g->choice==1,"End Game",g->scene==CLEARED);
 }
 static void stage_intro(const Game *g,float fraction){
     if(stage_mode(g)==DC_CHALLENGE){
@@ -133,15 +142,23 @@ static void stage_intro(const Game *g,float fraction){
     stage_intro_content(g);
     stage_buttons(g);
 }
-static void results_row(int y,const char *label,const char *value){
-    paragraph(320,y,2,label);
-    classic_info(CX(330),CY(y-1),0,UI,WHITE,value);
+static void results_heading(int y,int title,unsigned color,const char *text){
+    if(language>0){
+        int size=title?20:18;
+        localized(240,y+3,1,300,size+1,size,color,translation(text,text));
+    }else classic_text(240,y,1,title?.74f:.66f,color,text);
 }
-static void results_clock(int bonus,int ticks){
-    char value[24];
-    format_time(value,ticks);
-    const char *label="Time Attack Clock:";
-    float y=bonus?203:116;
+static void results_row(int y,const char *label,const char *value){
+    /* A fixed gutter keeps the counters still as digits roll in. */
+    if(language>0){
+        localized(254,y,2,166,18,16,WHITE,translation(label,label));
+        localized(262,y,0,130,18,16,WHITE,value);
+    }else{
+        classic_info14(254,y,2,result_scale,WHITE,label);
+        classic_info(262,y-2,0,result_scale,WHITE,value);
+    }
+}
+static void results_total(float y,const char *label,const char *value){
     if(language>0){
         char row[128];
         snprintf(row,sizeof row,"%s %s",translation(label,label),value);
@@ -149,34 +166,61 @@ static void results_clock(int bonus,int ticks){
         return;
     }
     /* Center the label and value together, keeping their original fonts. */
-    const float scale=.8f,gap=7;
+    const float scale=result_scale,gap=7;
     float label_w=classic_width(ART_PARA_GLYPHS,label)*scale;
     float value_w=classic_width(ART_INFO_GLYPHS,value)*scale;
     float x=240-(label_w+gap+value_w)*.5f;
     classic_info14(x,y,0,scale,WHITE,label);
     classic_info(x+label_w+gap,y-2,0,scale,WHITE,value);
 }
+static void results_clock(int bonus,int ticks){
+    char value[24];
+    format_time(value,ticks);
+    results_total(bonus?203:116,"Time Attack Clock:",value);
+}
+static void food_summary(int y,const char *label,int bank,int rank){
+    char value[16];
+    snprintf(value,sizeof value,"%d",bank);
+    results_total(y,label,value);
+    if(rank<0)return;
+    if(language>0)localized(240,y+17,1,300,16,16,WHITE,numbered("rank",rank+1,""));
+    else classic_info14(240,y+16,1,result_scale,WHITE,copy.ranks[rank]);
+}
+static void results_count(float x,int count){
+    if(count<0)return; /* The tally hasn't revealed this column yet. */
+    char value[16];
+    snprintf(value,sizeof value,"%d",count);
+    /* The five-column layout leaves 50 pixels per catch. */
+    float scale=fminf(result_scale,46.f/classic_width(ART_INFO_GLYPHS,value));
+    classic_info(x,93,1,scale,WHITE,value);
+}
 static void results_fact(unsigned index,unsigned color){
+    results_heading(142,0,color,"Fun Fact");
     if(language>0){
-        localized(240,145,1,300,19,18,color,translation("Fun Fact","Fun Fact"));
         localized(240,167,1,300,56,14,color,numbered("fact",index+1,""));
         return;
     }
-    classic_text(240,142,1,.66f,color,"Fun Fact");
     /* Existing English banks wrap at 52 characters, regardless of pixel width.
        Reuse the full panel and leave the original text intact for later visits. */
     char text[sizeof copy.facts[0]];
     snprintf(text,sizeof text,"%s",copy.facts[index]);
     for(char *p=text;*p;p++)if(*p=='\n')*p=' ';
-    float scale=fit_paragraph(text,308,58,.8f);
-    classic_info14(240,166,1,scale,color,text);
+    /* Four lines fit at the same size as three with a 14-pixel baseline step. */
+    float scale=fit_paragraph(text,308,66,result_scale);
+    float y=165;
+    for(char *line=text,*next;line;line=next){
+        next=strchr(line,'\n');
+        if(next)*next++=0;
+        classic_info14(240,y,1,scale,color,line);
+        y+=17.5f*scale;
+    }
 }
 static void results_screen(const Game *g){
     char buf[96];
     const Stage *s=g->level;
     ResultTally tally=result_tally(g);
     result_frame();
-    heading(320,69,"STAGE COMPLETE!");
+    results_heading(34,1,WHITE,"STAGE COMPLETE!");
     if(!s->bonus){
         const signed char *order=prey_order(g);
         for(int col=0;col<4;col++){
@@ -186,16 +230,11 @@ static void results_screen(const Game *g){
             if(a->sprite>SPR_TUNA)continue;
             float x=tally_x(tally.columns,col);
             prey_portrait(g,i,x,81,UI,255);
-            if(tally.count[col]<0)continue;
-            snprintf(buf,sizeof buf,"%d",tally.count[col]);
-            classic_info(x,94,1,UI,WHITE,buf);
+            results_count(x,tally.count[col]);
         }
         float last=tally_x(tally.columns,tally.columns);
         image(ART_SPRITES[g->timed?SPR_TIME:SPR_STAR].frames[0],last,81,UI/.6f,1,WHITE);
-        if(tally.count[tally.columns]>=0){
-            snprintf(buf,sizeof buf,"%d",tally.count[tally.columns]);
-            classic_info(last,94,1,UI,WHITE,buf);
-        }
+        results_count(last,tally.count[tally.columns]);
         if(tally.fact>=0){
             int alpha=tally.fact>=12?255:tally.fact*255/12;
             results_fact(g->seed%51,RGBA(255,255,255,alpha));
@@ -205,28 +244,22 @@ static void results_screen(const Game *g){
         int pearls=0;
         for(int i=0;i<s->count;i++)if(s->groups[i].limited&&
             (s->groups[i].kind==OYSTER||s->groups[i].kind==FAST_OYSTER))pearls=1;
-        results_row(155,pearls?"Pearls Eaten:":"Fish Eaten:",buf);
+        results_row(69,pearls?"Pearls Eaten:":"Fish Eaten:",buf);
         snprintf(buf,sizeof buf,"%d %%",tally.percent);
-        results_row(185,"Percent Complete:",buf);
-        heading(320,215,g->bonusPoints?"Time Bonus!":"No Time Bonus");
+        results_row(90,"Percent Complete:",buf);
+        results_heading(110,0,WHITE,g->bonusPoints?"Time Bonus!":"No Time Bonus");
         format_time(buf,tally.seconds*HZ);
-        results_row(260,"Time Remaining:",buf);
+        results_row(139,"Time Remaining:",buf);
         snprintf(buf,sizeof buf,"%d",tally.bonus);
-        results_row(290,"Time Bonus:",buf);
+        results_row(159,"Time Bonus:",buf);
         snprintf(buf,sizeof buf,"%d",tally.score);
-        results_row(320,"Score:",buf);
+        results_row(179,"Score:",buf);
     }
     if(g->timed && tally.clock>=0){
         results_clock(s->bonus,tally.clock);
     }else if(!g->timed){
-        int x=s->bonus?325:320,y=s->bonus?360:203;
-        paragraph(x,y,2,"Food Bank:");
-        snprintf(buf,sizeof buf,"%d",tally.bank);paragraph(x+10,y,0,buf);
-        if(tally.rank){
-            int rank=profile_food_rank(g->foodBank);
-            if(language>0)localized(240,130,1,200,14,11,WHITE,numbered("rank",rank+1,""));
-            else paragraph(320,230,1,copy.ranks[rank]);
-        }
+        food_summary(s->bonus?203:110,"Food Bank:",tally.bank,
+                     tally.rank?profile_food_rank(g->foodBank):-1);
     }
     if(!s->bonus)for(int col=0;col<=tally.columns;col++)
         tally_chomp(g->menuTicks-TALLY_START-col*TALLY_GAP,tally_x(tally.columns,col));
@@ -340,7 +373,7 @@ static void achievements_screen(const Game *g,const unsigned best[2],int notice)
             image(ART_AWARD_ICON[id],240,125,.9f,1,WHITE);
             localized(240,152,1,240,18,14,GOLD,name);
             localized(240,173,1,233,36,11,WHITE,goal);
-            shell_button(318,410,1,"Continue");
+            shell_button(318,410,1,"Continue",0);
         }else{
             heading(320,68,"Achievements");
             int total=0;
@@ -369,7 +402,7 @@ static void achievements_screen(const Game *g,const unsigned best[2],int notice)
         if(icons)image(ART_AWARD_ICON[id],240,123,1,1,WHITE);
         classic_info(240,icons?154:121,1,.8f,WHITE,award_text[id].name);
         classic_info14(240,icons?179:152,1,.72f,WHITE,award_text[id].goal);
-        shell_button(318,410,1,"Continue");
+        shell_button(318,410,1,"Continue",0);
         return;
     }
     int total=0;
@@ -408,11 +441,7 @@ static void scores_screen(const Game *g){
         snprintf(buf,sizeof buf,"%u",row->score);
         classic_info(362,y,2,UI,WHITE,buf);
     }
-    paragraph(330,349,2,"Food Bank Total:");
-    snprintf(buf,sizeof buf,"%d",g->foodBank);paragraph(340,349,0,buf);
-    int rank=profile_food_rank(g->foodBank);
-    if(language>0)localized(240,212,1,206,14,11,WHITE,numbered("rank",rank+1,""));
-    else paragraph(320,374,1,copy.ranks[rank]);
+    food_summary(196,"Food Bank Total:",g->foodBank,profile_food_rank(g->foodBank));
     classic_small_button(240,245,1,"Done");
     classic_small_button(343,245,0,language>0?">":"Next >");
     classic_small_button(137,245,0,language>0?"<":"< Prev");

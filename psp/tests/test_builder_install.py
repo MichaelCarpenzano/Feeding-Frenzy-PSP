@@ -97,10 +97,10 @@ class InstallerTests(unittest.TestCase):
         fields = struct.unpack_from("<8I", original, 8)
         sfo, code = original[40:fields[1]], original[fields[6]:]
         self.assertEqual(make_eboot(sfo, b"", code), original)
-        boot = make_eboot(sfo, b"icon", code, b"reef")
+        boot = make_eboot(sfo, b"icon", code, b"reef", b"save icon")
         offsets = (*struct.unpack_from("<8I", boot, 8), len(boot))
         self.assertEqual([boot[a:b] for a, b in zip(offsets, offsets[1:])],
-                         [sfo, b"icon", b"", b"", b"reef", b"", code, b""])
+                         [sfo, b"icon", b"", b"", b"reef", b"", code, b"save icon"])
 
     def test_bad_package_leaves_destination_untouched(self):
         for bad in [payload() | {"../art.bin": b"x"}, payload() | {"sound.bin": b""},

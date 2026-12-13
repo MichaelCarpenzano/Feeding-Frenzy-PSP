@@ -4,7 +4,7 @@ Follow the [installation guide](../README.md) for normal use. Both installation 
 
 - [convert.py](convert.py) creates a complete `FeedingFrenzy` folder in a new or empty directory. It never updates an installed copy.
 - [builder.py](builder.py) opens the installer. The window suggests a single mounted PSP and recognizes the original archive names beside `Game Files`. Command-line builds use only the paths you pass. Run with `--help` for the full syntax.
-- [pack_ui.py](pack_ui.py) builds the XMB icon and background from Windows Deluxe for every installation.
+- [pack_ui.py](pack_ui.py) builds the XMB icon, a separate 144×80 save icon and the background from Windows Deluxe for every installation.
 - [builder_install.py](builder_install.py) checks the destination, stages the files and verifies them before completing an update.
 - [dlc_pack.py](dlc_pack.py) converts either original Deluxe 4.0 ZIP into a separate Director’s Cut pack.
 

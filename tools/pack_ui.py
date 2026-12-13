@@ -61,13 +61,35 @@ def compile_strings(archive, package=None):
 
 
 def compile_icon(archive):
-    # Use the supplied game's own logo as the Memory Stick icon.
+    """Keep the original logo's proportions and fit the XMB tile to its edges."""
     logo = sprite(archive, 'resources/menus/logo.png')
-    logo.thumbnail((140, 76), Image.Resampling.LANCZOS)
-    icon = Image.new("RGBA", (144, 80), (0,0,0,0))
-    icon.alpha_composite(logo, ((144 - logo.width)//2, (80 - logo.height)//2))
+    # The Windows menu adds a diffuse shadow with stray coloured pixels.
+    # Remove it before sampling so those colours cannot bleed into the edge.
+    mask = logo.getchannel("A").point(lambda a: (a - 160) * 3)
+    # The XMB pulses the PNG rectangle, even where its pixels are clear.
+    # Size it from the solid logo so the edge of a shadow cannot enlarge it.
+    bounds = mask.point(lambda a: 255 if a >= 192 else 0).getbbox()
+    if not bounds:
+        raise ValueError("The game logo has no visible pixels")
+    logo.putalpha(mask)
+    logo = logo.crop(bounds)
+    logo.thumbnail((144, 80), Image.Resampling.LANCZOS)
+    # Clear faint ringing from the filter, retaining antialiased edges.
+    logo.putalpha(logo.getchannel("A").point(lambda a: 0 if a < 16 else a))
+    icon = Image.new("RGBA", logo.size)
+    icon.alpha_composite(logo)
     out = BytesIO()
-    icon.save(out, format='PNG')
+    icon.save(out, format='PNG', optimize=True)
+    return out.getvalue()
+
+
+def compile_save_icon(icon_png):
+    """Saved Data Utility stretches icons to 144 by 80, unlike the Game menu."""
+    canvas = Image.new("RGBA", (144, 80))
+    with Image.open(BytesIO(icon_png)) as logo:
+        canvas.alpha_composite(logo, ((canvas.width - logo.width)//2, (canvas.height - logo.height)//2))
+    out = BytesIO()
+    canvas.save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
@@ -98,7 +120,9 @@ def main():
     archive = read_archive()
     package = None if args.windows_only else args.xbla or installed_package()
     (args.destination / 'type.bin').write_bytes(compile_strings(archive,package))
-    (gen / 'ICON0.PNG').write_bytes(compile_icon(archive))
+    icon = compile_icon(archive)
+    (gen / 'ICON0.PNG').write_bytes(icon)
+    (gen / 'SAVEICON.PNG').write_bytes(compile_save_icon(icon))
     (gen / 'PIC1.PNG').write_bytes(compile_xmb_background(archive))
     print("Deluxe screen text, XMB icon and reef background built from FFArchive.saf")
 

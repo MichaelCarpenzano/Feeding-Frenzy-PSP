@@ -2,6 +2,7 @@
    Link with section GC to omit device-only render_init and render_end. */
 #include <assert.h>
 #include <unistd.h>
+#include "savedata.h"
 #include "../src/render.c"
 
 static Vertex vertices[2];
@@ -17,7 +18,9 @@ static int inspect_screen,icons,shells,highlight,links,link_glyphs[3];
 static float shell_top;
 static const char *shell_text;
 static int watching,quads,localized_glyphs,title_row;
-static int clock_y,checking_fact,fact_heading,fact_body;
+static int total_y,rank_letters,checking_fact,fact_heading,fact_body;
+static int checking_bonus,bonus_rows,bonus_labels,bonus_values,bonus_shells;
+static float count_x;
 static int splash_limit,language_row,language_letters;
 static int title_logos,subtitle_letters;
 static int expanded_title,expanded_menu,expanded_buttons[2];
@@ -36,6 +39,43 @@ static int starts_at(Frame r,const Vertex *a){
 }
 static int full_shell(const Vertex *a,int focus){
     return starts_at(has_award_art()?ART_RESULT_BUTTON[focus]:ART_BUTTON[focus],a);
+}
+static int on_sheet(Frame r,const Vertex *a){
+    return active==r.page && a->u>=r.x && a->u<r.x+r.w && a->v>=r.y && a->v<r.y+r.h;
+}
+static void check_bonus_glyph(const Vertex *a){
+    if(active!=ART_PAGES && !on_sheet(ART_PARA_FONT,a) && !on_sheet(ART_INFO_FONT,a) &&
+       !on_sheet(ART_MENU_FONT,a) && !on_sheet(ART_BUTTON_FONT,a))return;
+    float h=a[1].y-a->y;
+    if(a->y>=225){
+        int side=a->x>240;
+        float cx=classic_x(side?490:165);
+        float half=has_award_art()?ART_RESULT_BUTTON[0].w*.5f:ART_BUTTON[0].w*CLASSIC_SCALE*.5f;
+        assert(a->x>=cx-half+3 && a[1].x<=cx+half-3);
+        assert(a->y>=233 && a[1].y<=260 && h>=(language>0?13.99f:21.f));
+        bonus_shells|=1<<side;
+        return;
+    }
+    /* Stage title, two catch rows, bonus heading, three score rows and total. */
+    static const int lines[]={34,69,90,110,139,159,179,203};
+    int row=0;
+    while(row<7 && a->y>=lines[row+1]-3)row++;
+    assert(a->x>=83 && a[1].x<=397 && a->y>=lines[row]-3 && a[1].y<=224);
+    assert(row==7 || a[1].y<=lines[row+1]+1);
+    bonus_rows|=1<<row;
+    if(row==0 || row==3){
+        assert(h>=(language>0?(row?17.99f:19.99f):(row?27.f:30.f)));
+    }else{
+        assert(h>=(language>0?15.99f:17.59f));
+        if(row==7)return;
+        if(a->x<258){
+            assert(a[1].x<=257);
+            bonus_labels|=1<<row;
+        }else{
+            assert(language>0 || h>=22.39f);
+            bonus_values|=1<<row;
+        }
+    }
 }
 
 static void check_challenge_quad(const Vertex *a){
@@ -95,6 +135,7 @@ void sceGuDrawArray(int prim,int type,int count,const void *indices,const void *
     assert(prim==GU_SPRITES && (type&GU_TRANSFORM_2D) && count==2 && !indices && data==vertices);
     const Vertex *a=vertices;
     if(watching){
+        if(checking_bonus)check_bonus_glyph(a);
         if(splash_limit){
             Frame paragraph=ART_PARA_FONT;
             if(active==ART_PAGES || (active==paragraph.page &&
@@ -106,17 +147,24 @@ void sceGuDrawArray(int prim,int type,int count,const void *indices,const void *
             assert(a->x>=136 && a[1].x<=324 && a->y>=163 && a[1].y<=195);
             language_letters++;
         }
-        if(clock_y||checking_fact){
+        if(count_x){
+            assert(a->x>=count_x-25 && a[1].x<=count_x+25);
+            assert(a->y>=92 && a[1].y<=115 && a[1].y-a->y>=22.39f);
+        }
+        if(total_y||checking_fact){
             float h=a[1].y-a->y;
             /* Keep the ink inside the bamboo frame and above the shells. */
-            assert(a->x>=83 && a[1].x<=397 && a[1].y<=224);
-            if(clock_y){
-                assert(a->y>=clock_y-3 && a[1].y<=clock_y+21 && h>=15.99f);
-            }else if(a->y<165){
+            assert(a->x>=83 && a[1].x<=397 && a[1].y<=(total_y==196?229:224));
+            if(total_y && a->y>=total_y+14){
+                assert(a[1].y<=total_y+33 && h>=(language>0?15.99f:17.59f));
+                rank_letters++;
+            }else if(total_y){
+                assert(a->y>=total_y-3 && a[1].y<=total_y+21 && h>=(language>0?15.99f:17.59f));
+            }else if(a->y<164){
                 assert(a->y>=141 && a[1].y<=169 && h>=(language>0?17:26));
                 fact_heading++;
             }else{
-                assert(h>=(language>0?11.5f:15.f));
+                assert(h>=(language>0?11.5f:17.59f));
                 fact_body++;
             }
         }
@@ -649,6 +697,8 @@ static void check_scene(Game *g,Scene scene){
     map_scene=scene==MAP||scene==SELECT_STAGE;
     challenge=scene==INTRO && stage_mode(g)==DC_CHALLENGE;
     water_test=scene==PLAY||scene==PAUSE;
+    checking_bonus=scene==CLEARED && g->level->bonus;
+    bonus_rows=bonus_labels=bonus_values=bonus_shells=0;
     panels_drawn=life_panel=classic_strip_count=clip_seen=0;
     timers=counters=panel_card=panel_back=panel_bar=0;
     panel_strips=0;
@@ -657,6 +707,11 @@ static void check_scene(Game *g,Scene scene){
     title_logos=subtitle_letters=0;
     diagram_width=lcd=guide_bg=action_labels=0;
     render_frame(g,.5f,(unsigned[]){201,18},0,0);
+    if(checking_bonus){
+        int stats=(1<<1)|(1<<2)|(1<<4)|(1<<5)|(1<<6);
+        assert(bonus_rows==255 && bonus_labels==stats && bonus_values==stats && bonus_shells==3);
+        checking_bonus=0;
+    }
     if(water_test){
         int modern=modern_hud(g),mode=stage_mode(g);
         assert(panels_drawn==2*modern && classic_strip_count==!modern);
@@ -689,15 +744,32 @@ static void check_scene(Game *g,Scene scene){
         assert(localized_glyphs>(challenge?0:3));
 }
 static void check_result_text(void){
+    /* The last slot is the star or timer. Unrevealed slots stay blank. */
+    const int counts[]={-1,0,12,345,9999};
+    for(int i=0;i<5;i++){
+        count_x=tally_x(4,i);
+        quads=0;
+        begin();results_count(count_x,counts[i]);end();
+        assert(quads==i);
+    }
+    count_x=0;
     for(int bonus=0;bonus<=1;bonus++){
-        clock_y=bonus?203:116;
+        total_y=bonus?203:116;
         for(int seconds=0;seconds<=59999;seconds+=59999){
             quads=0;
             begin();results_clock(bonus,seconds*HZ);end();
             assert(quads>4);
         }
     }
-    clock_y=0;
+    for(int scores=0;scores<=1;scores++){
+        total_y=scores?196:110;
+        for(int rank=-1;rank<21;rank++){
+            quads=rank_letters=0;
+            begin();food_summary(total_y,scores?"Food Bank Total:":"Food Bank:",FOOD_MAX,rank);end();
+            assert(quads-rank_letters>=8 && (rank_letters>0)==(rank>=0));
+        }
+    }
+    total_y=0;
     checking_fact=1;
     for(int i=0;i<51;i++){
         const char *text=language>0?numbered("fact",i+1,""):copy.facts[i];
@@ -714,12 +786,15 @@ static void check_presentation(int legacy_hud){
     const char *path="dist/FeedingFrenzy/type.bin";
     Game g;game_init(&g,4647);
     Profile p;profile_defaults(&p);g.profile=&p;
+    records_reset();
+    g.modernHud=hud_style_read();
     presentation_start(&g);
     assert(g.scene==SPLASH && g.languages==(has_award_art()?8:1));
     /* A pre-0.6.1 enhanced bank has all eight languages but no HUD panels.
        Require the new art on every page unless testing that specific bank. */
     assert(!legacy_hud || copy.languages==8);
-    assert(g.hudAvailable==(copy.languages && !legacy_hud) && !modern_hud(&g));
+    assert(g.hudAvailable==(copy.languages && !legacy_hud));
+    assert(modern_hud(&g)==g.hudAvailable);
     g.unlocked[0]=40;g.menuTicks=1200;g.foodBank=11000;
     g.selected=1;g.saver=2;
     watching=1;
@@ -769,7 +844,11 @@ static void check_presentation(int legacy_hud){
         for(g.timed=0;g.timed<2;g.timed++)for(int n=1;n<=STAGES;n++){
             g.stage=g.selected=n;g.level=stage_at(n);g.timeLeft=30*HZ;
             check_scene(&g,SELECT_STAGE);check_scene(&g,MAP);
-            check_scene(&g,INTRO);check_scene(&g,CLEARED);
+            check_scene(&g,INTRO);
+            g.bonusPoints=g.timed && g.level->bonus?1500:0;
+            if(g.bonusPoints)g.score=12345678;
+            check_scene(&g,CLEARED);
+            g.bonusPoints=0;
             if(!i||n==9){
                 g.score=12345678;g.lives=99;g.streak=13;g.mult=3;g.doubleScore=2;
                 for(int style=0;style<2;style++){
@@ -785,7 +864,7 @@ static void check_presentation(int legacy_hud){
     if(copy.languages)assert(load_language(path,0));
     watching=0;
     puts("PASS: first-run language picker, start-only splash and live Game Options translations");
-    puts("PASS: Stage Complete clocks on standard and bonus stages, all 51 Fun Facts per language above the shells");
+    puts("PASS: catch counts, Food Bank, 21 ranks, standard and bonus clocks, bonus rows, headings, shells and 51 Fun Facts per language");
     puts(g.hudAvailable?
          "PASS: HUD selection, play and pause, Classic strip, XBLA panels, lives, timers and clipping":
          "PASS: Classic fallback, play and pause, lives, timers and clipping without Xbox HUD artwork");

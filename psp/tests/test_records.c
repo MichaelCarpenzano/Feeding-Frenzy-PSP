@@ -37,7 +37,8 @@ static void test_options(void){
     assert(!language_write(-1) && !language_write(LANGUAGE_COUNT));
     assert(language_write(0) && language_read()==0);
     assert(language_write(7) && language_read()==7);
-    assert(!hud_style_read());
+    assert(hud_style_read()==1);
+    assert(hud_style_write(0) && !hud_style_read());
     assert(hud_style_write(1) && hud_style_read()==1);
     assert(!hud_style_write(-1) && !hud_style_write(2) && hud_style_read()==1);
     assert(hud_style_write(0) && !hud_style_read());

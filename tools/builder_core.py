@@ -41,9 +41,9 @@ def check_source(root: Path, inputs: dict) -> None:
                          "\n".join(changed) + "\n\nChoose an unmodified copy of the supported game.")
 
 
-def make_eboot(sfo: bytes, icon: bytes, prx: bytes, pic1: bytes = b"") -> bytes:
-    """Reproduce pack-pbp, leaving ICON1, PIC0, SND0 and DATA.PSAR empty."""
-    sections = (sfo, icon, b"", b"", pic1, b"", prx, b"")
+def make_eboot(sfo: bytes, icon: bytes, prx: bytes, pic1: bytes = b"", save_icon: bytes = b"") -> bytes:
+    """Match pack-pbp, using the final data section for the savedata icon."""
+    sections = (sfo, icon, b"", b"", pic1, b"", prx, save_icon)
     offsets = []
     position = 40
     for section in sections:
@@ -55,9 +55,11 @@ def make_eboot(sfo: bytes, icon: bytes, prx: bytes, pic1: bytes = b"") -> bytes:
 
 
 def _launcher(archive) -> bytes:
-    from pack_ui import compile_icon, compile_xmb_background
-    return make_eboot((ENGINE / "PARAM.SFO").read_bytes(), compile_icon(archive),
-                      (ENGINE / "frenzy.prx").read_bytes(), compile_xmb_background(archive))
+    from pack_ui import compile_icon, compile_save_icon, compile_xmb_background
+    icon = compile_icon(archive)
+    return make_eboot((ENGINE / "PARAM.SFO").read_bytes(), icon,
+                      (ENGINE / "frenzy.prx").read_bytes(), compile_xmb_background(archive),
+                      compile_save_icon(icon))
 
 
 def _base_files(source: Path, target: Path, xbla: Path | None, layout: dict, progress) -> dict:

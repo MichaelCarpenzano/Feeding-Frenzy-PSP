@@ -23,10 +23,12 @@ int savedata_request(void);
 int savedata_tick(void);
 int savedata_flush(void);
 
-/* Load returns 1, 0 for a missing slot, or -1 on error.
+/* Load returns 1, 0 for a missing slot, or -1 on error. The loaded XMB
+   detail, when available, is valid until the next utility call.
    Save and poll return 1 on success, 0 on a retryable error, or one of
    these values while the firmware may still own the transfer buffers. */
 enum { SAVE_UNAVAILABLE=-1, SAVE_PENDING=2 };
-int platform_load(void *buf,unsigned size);
-int platform_save(const void *buf,unsigned size,const SaveData *data);
+int platform_load(void *buf,unsigned size,const char **detail);
+int platform_background_missing(void);
+int platform_save(const void *buf,unsigned size,const char *detail);
 int platform_poll(void);
